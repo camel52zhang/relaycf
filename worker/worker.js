@@ -1,6 +1,6 @@
 // Cloudflare Worker：通用网页中转代理（供 Chrome 扩展「CF Relay」与直接访问使用）
 //
-// 参考设计：D:\tools\WorkBuddy\lele_download\docs\relay-worker.js
+// 设计参考：自建 Cloudflare Worker 中转脚本（relay-worker.js）
 //
 // 功能：
 //   1. 网页浏览中转：https://relay.你的域名.com/https/example.com/path?query

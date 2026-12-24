@@ -1,6 +1,6 @@
 # CF Relay（Cloudflare Worker 自建中转 + Chrome 扩展）
 
-参考 `D:\tools\WorkBuddy\lele_download\docs\relay-worker.js` 的设计思路，扩展为可直接在 Chrome 浏览器中浏览网页的自建中转方案。
+本项目基于自建 Cloudflare Worker 中转脚本的设计思路，扩展为可直接在 Chrome 浏览器中浏览网页的自建中转方案。
 
 > **重要定位说明**：本方案是 **HTTP/HTTPS/WebSocket 反向代理**，不是系统级 VPN / TUN / SOCKS5 代理。它适合浏览文档站、百科、网盘下载、普通网页与 API，**无法保证所有开启强风控、Cloudflare Turnstile 或严格 OAuth 校验的网站都能正常登录**。
 
@@ -32,7 +32,7 @@ relayCF/
 
 ### 方式 B：使用 Wrangler CLI 部署
 ```powershell
-cd D:\tools\WorkBuddy\VPN\relayCF\worker
+cd worker
 npx wrangler deploy
 npx wrangler secret put RELAY_TOKEN
 ```
@@ -56,7 +56,7 @@ npx wrangler secret put RELAY_TOKEN
 1. 打开 Chrome，地址栏输入 `chrome://extensions/`。
 2. 开启右上角 **开发者模式（Developer mode）**。
 3. 点击 **加载已解压的扩展程序（Load unpacked）**。
-4. 选择目录：`D:\tools\WorkBuddy\VPN\relayCF\extension`。
+4. 选择本仓库的 `extension` 目录（`<项目目录>\extension`）。
 5. 点击扩展栏里的 **CF Relay** 图标 → **设置与域名列表**。
 6. 填写：
    - **Worker 地址**：例如 `https://relay.你的域名.com`
