@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>CF Relay</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="logo" class="logo">
+      <div>
+        <div class="title">CF Relay</div>
+        <div id="statusText" class="subtitle">加载中...</div>
+      </div>
+    </div>
+    <span id="stateBadge" class="state-pill unknown">检测中</span>
+  </header>
+
+  <main class="content">
+    <div id="unconfiguredBox" class="alert hidden">
+      尚未配置 Cloudflare Worker 地址。请先打开「设置」填写你的自定义域与令牌。
+    </div>
+
+    <section class="card">
+      <div class="label">工作模式</div>
+      <div class="segmented" role="group" aria-label="工作模式">
+        <button type="button" class="seg-btn" data-mode="prefer_vpn">VPN 优先</button>
+        <button type="button" class="seg-btn" data-mode="always">始终中转</button>
+        <button type="button" class="seg-btn" data-mode="manual">仅手动</button>
+      </div>
+      <div id="vpnStatusRow" class="vpn-row">
+        <span id="vpnStatusText">VPN 状态：未知</span>
+        <button id="btnProbeVpn" type="button" class="link-btn">检测 VPN</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">当前标签页</div>
+      <div id="currentHost" class="host">-</div>
+      <div class="btn-row">
+        <button id="btnRelayTab" class="btn primary">通过中转打开</button>
+        <button id="btnDirectTab" class="btn secondary hidden">恢复直连</button>
+      </div>
+      <button id="btnToggleDomain" class="btn ghost full hidden">将此域名加入自动中转</button>
+    </section>
+
+    <section class="card">
+      <div class="label">快速访问网址</div>
+      <form id="quickForm" class="quick-form">
+        <input id="quickUrl" type="text" placeholder="https://example.com">
+        <button type="submit" class="btn primary small">打开</button>
+      </form>
+    </section>
+
+    <section class="stats-row">
+      <span id="ruleCount">规则：0 条</span>
+      <button id="btnPing" class="link-btn">检测 CF 节点</button>
+    </section>
+    <div id="feedback" class="feedback hidden"></div>
+  </main>
+
+  <footer class="footer">
+    <button id="btnHome" class="link-btn">打开节点首页</button>
+    <button id="btnOptions" class="link-btn">设置与域名列表</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

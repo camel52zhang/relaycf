@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>CF Relay 设置</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <img src="icons/icon48.png" alt="logo" class="logo">
+      <div>
+        <h1>CF Relay 自建中转设置</h1>
+        <p>配合 Cloudflare Worker（<code>worker/worker.js</code>）使用，支持 VPN 优先自动回退。</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>1. 节点连接配置</h2>
+      <div class="field">
+        <label for="workerUrl">Cloudflare Worker 地址（建议绑定自定义域）</label>
+        <input id="workerUrl" type="text" placeholder="https://relay.example.com">
+        <div class="hint">*.workers.dev 在中国大陆常受干扰，建议在 Cloudflare 控制台为 Worker 绑定自定义域。</div>
+      </div>
+      <div class="field">
+        <label for="token">访问令牌（RELAY_TOKEN，可选但强烈建议）</label>
+        <input id="token" type="password" placeholder="与 Worker Secret 中的 RELAY_TOKEN 保持一致">
+        <div class="hint">扩展通过 Chrome declarativeNetRequest 仅向你的 Worker 域名注入 <code>X-Relay-Token</code>，不会泄露给目标站点。</div>
+      </div>
+      <div class="actions">
+        <button id="btnSave" class="btn primary">保存配置</button>
+        <button id="btnTest" class="btn secondary">测试 CF 节点连接</button>
+      </div>
+      <div id="connFeedback" class="feedback hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. 工作模式与 VPN 优先检测（v2rayN 等）</h2>
+      <div class="field">
+        <label for="mode">默认工作模式</label>
+        <select id="mode">
+          <option value="prefer_vpn">VPN 优先（检测到 VPN 在线时直连，离线时自动回退 CF 中转）</option>
+          <option value="always">始终中转（列表内域名强制走 CF Worker）</option>
+          <option value="manual">仅手动（仅通过弹窗/右键菜单中转）</option>
+        </select>
+        <div class="hint">兼容 v2rayN 的「系统代理」与「TUN 模式」：通过扩展后台直接请求轻量探活地址判断连通性。</div>
+      </div>
+      <div class="field">
+        <label for="probeUrl">VPN 探活地址（应选择国内通常无法直连的轻量地址）</label>
+        <input id="probeUrl" type="text" placeholder="https://www.gstatic.com/generate_204">
+        <div class="hint">默认 <code>https://www.gstatic.com/generate_204</code>；请勿使用 Cloudflare 域名以免国内直连误判。</div>
+      </div>
+      <div class="field">
+        <label for="probeInterval">定时探活间隔</label>
+        <select id="probeInterval">
+          <option value="0.5">每 30 秒（Chrome 120+ 支持）</option>
+          <option value="1">每 1 分钟（推荐）</option>
+          <option value="2">每 2 分钟</option>
+          <option value="5">每 5 分钟</option>
+        </select>
+      </div>
+      <div class="field checkbox-row">
+        <input id="fallbackOnError" type="checkbox">
+        <label for="fallbackOnError">直连失败即时回退：VPN 优先模式下访问列表内域名超时/重置/解析失败时，立即自动切到 CF 中转</label>
+      </div>
+      <div class="actions">
+        <button id="btnSaveMode" class="btn primary">保存模式设置</button>
+        <button id="btnProbeVpn" class="btn secondary">立即检测 VPN 状态</button>
+      </div>
+      <div id="vpnFeedback" class="feedback hidden"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. 自动中转域名列表</h2>
+      <p class="desc">每行一个域名后缀（匹配该域名及其所有子域名，例如填写 <code>github.com</code> 会同时匹配 <code>gist.github.com</code>）。</p>
+      <textarea id="domainsInput" rows="10" placeholder="例如：&#10;wikipedia.org&#10;dropbox.com&#10;github.com"></textarea>
+      <div class="preset-bar">
+        <span>快捷添加示例：</span>
+        <button type="button" class="chip" data-domain="wikipedia.org">+ wikipedia.org</button>
+        <button type="button" class="chip" data-domain="dropbox.com">+ dropbox.com</button>
+        <button type="button" class="chip" data-domain="github.com">+ github.com</button>
+        <button type="button" class="chip" data-domain="archive.org">+ archive.org</button>
+        <button type="button" class="chip" data-domain="huggingface.co">+ huggingface.co</button>
+      </div>
+      <div class="actions">
+        <button id="btnSaveDomains" class="btn primary">保存域名列表</button>
+        <button id="btnExport" class="btn secondary">导出配置 JSON</button>
+        <label class="btn secondary file-btn">
+          导入配置
+          <input id="importFile" type="file" accept="application/json" hidden>
+        </label>
+      </div>
+      <div id="domainFeedback" class="feedback hidden"></div>
+    </section>
+
+    <section class="card muted">
+      <h2>使用说明与已知限制</h2>
+      <ul>
+        <li>本方案是 <strong>HTTP/HTTPS/WebSocket 反向代理</strong>，不是系统级 VPN/SOCKS5，仅作用于通过此扩展/Worker 打开的网页。</li>
+        <li>开启「VPN 优先」后，若 v2rayN 处于分流模式且个别冷门域名未命中代理规则，可依赖「直连失败即时回退」自动切换，或在弹窗手动点击中转。</li>
+        <li>启用强风控、Cloudflare Turnstile 人机验证、严格 OAuth/设备校验的部分站点可能拒绝来自 Worker IP 的请求或登录失败。</li>
+        <li>Workers 免费版每天 100,000 次请求，一个复杂网页一次加载可能消耗数十次子资源请求。</li>
+        <li>仅请配置为你自己的合法域名与令牌，勿将未设令牌的 Worker 公开传播。</li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

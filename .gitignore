@@ -1,0 +1,16 @@
+# 本地记忆 / 日志（含自定义域名等隐私信息，禁止提交）
+.workbuddy/
+.Antigravity/
+
+# Wrangler 本地缓存、环境变量与密钥
+.wrangler/
+.dev.vars
+.env
+.env.*
+worker/.wrangler/
+worker/.dev.vars
+
+# 依赖与系统文件
+node_modules/
+.DS_Store
+Thumbs.db

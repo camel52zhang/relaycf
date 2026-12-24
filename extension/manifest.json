@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "CF Relay 自建中转",
+  "version": "26.12.24",
+  "description": "配合自建 Cloudflare Worker 反向代理节点，支持 VPN 优先自动回退、按域名自动或手动中转访问网页。",
+  "permissions": [
+    "storage",
+    "tabs",
+    "declarativeNetRequest",
+    "contextMenus",
+    "activeTab",
+    "alarms",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "CF Relay 自建中转",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
